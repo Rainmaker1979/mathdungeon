@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>建允科學家教班｜4-6 力與運動：簡諧運動 (SHM)</title>
+<style>
+  :root {
+    --bg: #F7F4EF;
+    --card: #FFFFFF;
+    --blue: #6B828E;
+    --blue-dark: #4A606B;
+    --green: #7D9587;
+    --terra: #C48B71;
+    --purple: #8E8296;
+    --text: #3B3E40;
+    --muted: #6C7073;
+    --border: #E5DFD5;
+    --shadow: 0 8px 24px rgba(59, 62, 64, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  /* Math Typography */
+  .math {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-style: italic;
+    letter-spacing: 0.02em;
+  }
+  .math-normal {
+    font-style: normal;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 0.85em;
+    line-height: 1.05;
+    margin: 0 2px;
+  }
+  .frac > span:first-child {
+    border-bottom: 1.5px solid currentColor;
+    padding: 0 3px 1px;
+  }
+  .frac > span:last-child {
+    padding: 1px 3px 0;
+  }
+  .sqrt {
+    display: inline-flex;
+    align-items: stretch;
+  }
+  .sqrt-sign {
+    font-size: 1.15em;
+    line-height: 1;
+    margin-right: 1px;
+  }
+  .sqrt-content {
+    border-top: 1.5px solid currentColor;
+    padding-top: 2px;
+    padding-left: 2px;
+    padding-right: 3px;
+  }
+
+  /* Layout */
+  .deck-wrapper {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 20px 32px 16px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(24px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    overflow-y: auto;
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+    z-index: 2;
+  }
+
+  /* Slide Header */
+  .slide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 16px;
+    flex-shrink: 0;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .slide-kicker {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--terra);
+    letter-spacing: 0.08em;
+    margin-bottom: 2px;
+  }
+  .slide-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .pill-nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: #EDE9E1;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pill.active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+
+  /* Main Grids */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(229, 223, 213, 0.7);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Controls */
+  .control-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0;
+    font-size: 0.92rem;
+  }
+  .control-label {
+    min-width: 58px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .control-val {
+    min-width: 78px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--blue-dark);
+  }
+  input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    background: #DFD8CC;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+
+  .btn {
+    padding: 9px 18px;
+    border-radius: 12px;
+    border: none;
+    background: var(--blue);
+    color: #fff;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s, background 0.2s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.secondary {
+    background: #EDE9E1;
+    color: var(--text);
+  }
+  .btn-toggle {
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-toggle.off {
+    background: #F4F1EC !important;
+    color: #9A9E9F !important;
+    border-color: #DCD6CA !important;
+  }
+
+  /* Slide 1 Cover */
+  .slide-cover {
+    background: linear-gradient(135deg, #2C414A 0%, #3E5660 60%, #4E6A75 100%);
+    color: #F7F4EF;
+    padding: 40px 56px;
+    justify-content: center;
+  }
+  .cover-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 36px;
+    align-items: center;
+    height: 100%;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: rgba(247, 244, 239, 0.92);
+    color: #C48B71;
+    font-weight: 800;
+    font-size: 0.95rem;
+    padding: 6px 18px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+    letter-spacing: 0.08em;
+  }
+  .cover-title {
+    font-size: 3.4rem;
+    font-weight: 900;
+    line-height: 1.12;
+    margin-bottom: 12px;
+    letter-spacing: 0.04em;
+  }
+  .cover-sub {
+    font-size: 1.25rem;
+    color: rgba(247, 244, 239, 0.78);
+    letter-spacing: 0.16em;
+    margin-bottom: 24px;
+    font-weight: 500;
+  }
+  .cover-formula {
+    font-size: 1.9rem;
+    margin-bottom: 32px;
+    color: #fff;
+  }
+  .cover-flow {
+    font-size: 1.05rem;
+    color: rgba(247, 244, 239, 0.9);
+    background: rgba(255,255,255,0.1);
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .cover-canvas-wrap {
+    height: 360px;
+    width: 100%;
+  }
+
+  /* Slide 2 Examples */
+  .examples-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+  }
+  .ex-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 18px 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(229, 223, 213, 0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .ex-canvas-box {
+    width: 100%;
+    height: 180px;
+    margin-bottom: 14px;
+  }
+  .ex-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .ex-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .banner-note {
+    margin-top: 18px;
+    background: var(--blue);
+    color: #fff;
+    padding: 14px 22px;
+    border-radius: 14px;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+
+  /* Table */
+  table.compare {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: center;
+  }
+  table.compare th, table.compare td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  table.compare th {
+    background: #F4F1EC;
+    color: var(--text);
+    font-weight: 700;
+  }
+  table.compare tr:last-child td { border-bottom: none; }
+
+  /* Progress Bars */
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+  .bar-label {
+    width: 72px;
+    font-weight: 700;
+  }
+  .bar-track {
+    flex: 1;
+    height: 16px;
+    background: #ECE7DE;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.05s linear;
+  }
+
+  /* Formula box */
+  .formula-highlight {
+    font-size: 1.25rem;
+    line-height: 1.6;
+    font-weight: 600;
+  }
+  .note-text {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 0.92rem;
+    background: #F7F4EF;
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+
+  /* Footer */
+  .footer {
+    height: 48px;
+    background: #FFFFFF;
+    border-top: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+  .progress-line {
+    position: absolute;
+    top: -2px;
+    left: 0;
+    height: 3px;
+    background: var(--terra);
+    transition: width 0.3s ease;
+  }
+  .brand {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--blue-dark);
+    letter-spacing: 0.05em;
+  }
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .page-num {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 48px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: var(--blue);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, opacity 0.2s;
+  }
+  .nav-btn:disabled {
+    background: #D5CFC5;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 900px) {
+    .slide { padding: 14px 18px 12px; }
+    .content-grid { grid-template-columns: 1fr; overflow-y: auto; }
+    .cover-grid { grid-template-columns: 1fr; text-align: center; }
+    .cover-title { font-size: 2.3rem; }
+    .examples-grid { grid-template-columns: 1fr 1fr; }
+    .cover-canvas-wrap { height: 220px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck-wrapper" id="deck">
+
+  <!-- Slide 1: Cover -->
+  <section class="slide slide-cover active" data-slide="0">
+    <div class="cover-grid">
+      <div>
+        <div class="cover-badge">建允科學家教班 · 物理互動講義</div>
+        <h1 class="cover-title">4-6 力與運動<br>簡諧運動</h1>
+        <div class="cover-sub">SIMPLE HARMONIC MOTION</div>
+        <div class="cover-formula math">
+          F = &minus;kx &nbsp;&rArr;&nbsp; x = R cos(&omega;t)
+        </div>
+        <div class="cover-flow">
+          定義 &rarr; 定性 &rarr; 定量（投影）&rarr; 函數圖形 &rarr; 單擺
+        </div>
+      </div>
+      <div class="cover-canvas-wrap">
+        <canvas id="cCover"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 2: Examples -->
+  <section class="slide" data-slide="1">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">01 · 生活中的例子</div>
+        <h2 class="slide-title">自然界裡處處都在「來回振動」</h2>
+      </div>
+    </div>
+    <div class="examples-grid">
+      <div class="ex-card">
+        <div class="ex-canvas-box"><canvas id="cEx1"></canvas></div>
+        <div class="ex-title">鐘擺・單擺</div>
+        <div class="ex-desc">擺鐘靠固定的擺動週期計時，小角度下可視為簡諧運動。</div>
+      </div>
+      <div class="ex-card">
+        <div class="ex-canvas-box"><canvas id="cEx2"></canvas></div>
+        <div class="ex-title">彈簧與木塊</div>
+        <div class="ex-desc">彈簧床、汽車避震器的伸縮，受虎克定律回復力控制。</div>
+      </div>
+      <div class="ex-card">
+        <div class="ex-canvas-box"><canvas id="cEx3"></canvas></div>
+        <div class="ex-title">吉他弦・音叉</div>
+        <div class="ex-desc">振動帶動周圍空氣疏密變化，產生穩定音高的聲波。</div>
+      </div>
+      <div class="ex-card">
+        <div class="ex-canvas-box"><canvas id="cEx4"></canvas></div>
+        <div class="ex-title">固體內的分子</div>
+        <div class="ex-desc">微觀原子在平衡位置附近來回振動，決定物體溫度。</div>
+      </div>
+    </div>
+    <div class="banner-note">
+      更複雜的振動（地震波、心電圖、聲波）都可以拆成許多簡諧運動的組合 &mdash;&mdash; 先搞懂最簡單的那一種
+    </div>
+  </section>
+
+  <!-- Slide 3: Basic Definition -->
+  <section class="slide" data-slide="2">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">02 · 基本定義</div>
+        <h2 class="slide-title">受力 <span class="math">F = &minus;kx</span>，就是簡諧運動</h2>
+      </div>
+      <div class="pill-nav" data-pills></div>
+    </div>
+    <div class="content-grid">
+      <div class="card" style="justify-content:space-between;">
+        <div style="display:flex; justify-content:space-between; font-size:0.95rem; font-weight:700; margin-bottom:4px;">
+          <span>位移 <span class="math">x</span> = <span id="s3xText" style="color:var(--blue-dark);">0.00 m</span></span>
+          <span>回復力 <span class="math">F = &minus;kx</span> = <span id="s3fText" style="color:var(--terra);">0.0 N</span></span>
+        </div>
+        <div style="height:170px; width:100%;"><canvas id="cS3Spring"></canvas></div>
+        <div style="height:170px; width:100%; border-top:1px solid var(--border); padding-top:6px;"><canvas id="cS3Graph"></canvas></div>
+      </div>
+      <div class="panel-stack">
+        <div class="card">
+          <div class="formula-highlight math" style="color:var(--terra);">F = &minus;kx</div>
+          <div class="note-text" style="color:var(--text); margin-top:4px;">
+            <b>虎克定律：</b>回復力大小正比於位移，方向永遠指向平衡點。
+          </div>
+        </div>
+        <div class="card">
+          <div class="formula-highlight math">
+            a = <span class="frac"><span>F</span><span>m</span></span> = &minus;<span class="frac"><span>k</span><span>m</span></span>x &prop; &minus;x
+          </div>
+          <div class="note-text" style="color:var(--text); margin-top:4px;">
+            加速度與位移成正比、方向相反 &rArr; <b style="color:var(--blue-dark);">簡諧運動 (SHM)</b>
+          </div>
+        </div>
+        <div class="card">
+          <div class="control-row">
+            <span class="control-label math">k</span>
+            <input type="range" id="s3k" min="10" max="100" step="1" value="50">
+            <span class="control-val" id="s3kVal">50 N/m</span>
+          </div>
+          <div class="control-row">
+            <span class="control-label math">m</span>
+            <input type="range" id="s3m" min="0.5" max="5.0" step="0.1" value="1.0">
+            <span class="control-val" id="s3mVal">1.0 kg</span>
+          </div>
+          <div class="control-row">
+            <span class="control-label math">A</span>
+            <input type="range" id="s3A" min="0.2" max="1.0" step="0.05" value="0.80">
+            <span class="control-val" id="s3AVal">0.80 m</span>
+          </div>
+          <div class="stat-grid">
+            <div><span class="math">&omega;</span> = <b id="s3wVal">7.07</b> rad/s</div>
+            <div><span class="math">T</span> = <b id="s3TVal">0.89</b> s</div>
+          </div>
+          <div class="note-text" style="margin-top:8px; color:var(--terra); font-weight:700;">
+            觀察重點：改變振幅 A，週期 T 保持不變！
+          </div>
+        </div>
+        <div class="note-text" style="padding:0 4px;">
+          「來回一次時間固定」不能當判準：小球在兩面牆之間等速來回彈跳，週期也固定，但它的 <span class="math">a</span> 並不正比於 <span class="math">&minus;x</span>，所以不是 SHM。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 4: Qualitative -->
+  <section class="slide" data-slide="3">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">03 · 定性描述</div>
+        <h2 class="slide-title">端點與平衡點：力、速率如何變化？</h2>
+      </div>
+      <div class="pill-nav" data-pills></div>
+    </div>
+    <div class="content-grid">
+      <div class="card" style="justify-content:space-between;">
+        <div>
+          <div class="bar-row">
+            <span class="bar-label">速率 |<span class="math">v</span>|</span>
+            <div class="bar-track"><div class="bar-fill" id="s4BarV" style="background:var(--green);"></div></div>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">受力 |<span class="math">F</span>|</span>
+            <div class="bar-track"><div class="bar-fill" id="s4BarF" style="background:var(--terra);"></div></div>
+          </div>
+        </div>
+        <div style="height:200px; width:100%;"><canvas id="cS4"></canvas></div>
+        <div style="text-align:center; padding:8px; background:#F7F4EF; border-radius:12px;">
+          <div id="s4StateTitle" style="font-size:1.15rem; font-weight:800; color:var(--blue-dark);">右側：受力向左</div>
+          <div id="s4StateSub" style="font-size:0.95rem; color:var(--muted); margin-top:2px;">向右運動，速率越來越小</div>
+        </div>
+      </div>
+      <div class="panel-stack">
+        <div class="card" style="padding:12px 14px;">
+          <table class="compare">
+            <thead>
+              <tr>
+                <th>物理量</th>
+                <th>端點 <span class="math">x = &plusmn;R</span></th>
+                <th>平衡點 <span class="math">x = 0</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>受力</b></td>
+                <td style="color:var(--terra); font-weight:700;">最大 <span class="math">kR</span></td>
+                <td><b>0</b></td>
+              </tr>
+              <tr>
+                <td><b>加速度</b></td>
+                <td style="color:var(--terra); font-weight:700;">最大 <span class="math">R&omega;<sup>2</sup></span></td>
+                <td><b>0</b></td>
+              </tr>
+              <tr>
+                <td><b>速率</b></td>
+                <td><b>0</b></td>
+                <td style="color:var(--green); font-weight:700;">最大 <span class="math">R&omega;</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="note-text" style="color:var(--text); font-size:0.92rem;">
+            受力永遠指向平衡點：離平衡點越遠，力越大；往平衡點時<b>越來越快</b>，離開時<b>越來越慢</b>。<br>
+            簡諧運動是變速，而且是<b>變加速度運動</b>。
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+            <button class="btn" id="s4PlayBtn">&#9646;&#9646; 暫停</button>
+            <span class="math" style="font-weight:700;">&omega;t</span>
+            <input type="range" id="s4Phase" min="0" max="6.283" step="0.01" value="0">
+            <span class="control-val" id="s4PhaseVal" style="min-width:52px;">0.00&pi;</span>
+          </div>
+        </div>
+        <div class="note-text" style="padding:0 4px;">
+          通過平衡點時 <span class="math">F = 0</span> 但速率最大；端點 <span class="math">v = 0</span> 但 <span class="math">a</span> 最大，所以會立刻折返。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 5: Quantitative Projection -->
+  <section class="slide" data-slide="4">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">04 · 定量分析</div>
+        <h2 class="slide-title">等速圓周運動在直徑上的投影 = SHM</h2>
+      </div>
+      <div class="pill-nav" data-pills></div>
+    </div>
+    <div class="content-grid">
+      <div class="card" style="padding:12px 16px;">
+        <div style="height:380px; width:100%;"><canvas id="cS5"></canvas></div>
+      </div>
+      <div class="panel-stack">
+        <div class="card">
+          <div class="formula-highlight math" style="font-size:1.15rem;">
+            &theta; = &omega;t<br>
+            <span style="color:var(--purple);">x = R cos(&omega;t)</span><br>
+            <span style="color:var(--green);">v<sub>x</sub> = &minus;R&omega; sin(&omega;t)</span><br>
+            <span style="color:var(--terra);">a<sub>x</sub> = &minus;R&omega;<sup>2</sup> cos(&omega;t) = &minus;&omega;<sup>2</sup>x</span>
+          </div>
+        </div>
+        <div class="card" style="padding:12px 16px;">
+          <div class="note-text" style="color:var(--text); font-size:0.95rem;">
+            對照 <span class="math">a = &minus;<span class="frac"><span>k</span><span>m</span></span>x</span>，得：
+            <span class="math">&omega; = <span class="sqrt"><span class="sqrt-sign">&radic;</span><span class="sqrt-content"><span class="frac"><span>k</span><span>m</span></span></span></span></span>，
+            <span class="math">T = <span class="frac"><span>2&pi;</span><span>&omega;</span></span> = 2&pi;<span class="sqrt"><span class="sqrt-sign">&radic;</span><span class="sqrt-content"><span class="frac"><span>m</span><span>k</span></span></span></span></span>
+          </div>
+        </div>
+        <div class="card" style="gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:700; color:var(--purple); font-size:0.9rem;">位置 (x)</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-toggle" id="togPosVec" style="background:var(--purple); color:#fff;">顯示向量</button>
+              <button class="btn-toggle" id="togPosProj" style="background:#EAE4EE; color:var(--purple); border-color:var(--purple);">顯示投影</button>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:700; color:var(--green); font-size:0.9rem;">速度 (v)</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-toggle" id="togVelVec" style="background:var(--green); color:#fff;">顯示向量</button>
+              <button class="btn-toggle off" id="togVelProj" style="background:#E5ECE8; color:var(--green); border-color:var(--green);">顯示投影</button>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:700; color:var(--terra); font-size:0.9rem;">加速度 (a)</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-toggle" id="togAccVec" style="background:var(--terra); color:#fff;">顯示向量</button>
+              <button class="btn-toggle off" id="togAccProj" style="background:#F3E7E1; color:var(--terra); border-color:var(--terra);">顯示投影</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="control-row">
+            <span class="control-label math">&omega;</span>
+            <input type="range" id="s5w" min="0.4" max="3.0" step="0.1" value="1.0">
+            <span class="control-val" id="s5wVal">1.0 rad/s</span>
+          </div>
+          <div class="control-row">
+            <span class="control-label math">t</span>
+            <input type="range" id="s5t" min="0" max="12.56" step="0.02" value="1.0">
+            <span class="control-val" id="s5tVal">1.00 s</span>
+          </div>
+          <button class="btn" id="s5PlayBtn" style="margin-top:6px; align-self:flex-start;">&#9646;&#9646; 暫停</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 6: Graphs -->
+  <section class="slide" data-slide="5">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">05 · 函數圖形</div>
+        <h2 class="slide-title"><span class="math">x</span>、<span class="math">v</span>、<span class="math">a</span> 隨 <span class="math">&omega;t</span> 的變化</h2>
+      </div>
+      <div class="pill-nav" data-pills></div>
+    </div>
+    <div class="content-grid">
+      <div class="card" style="padding:12px 16px;">
+        <div style="height:370px; width:100%;"><canvas id="cS6"></canvas></div>
+      </div>
+      <div class="panel-stack">
+        <div class="card">
+          <div class="formula-highlight math" style="font-size:1.25rem;">
+            <span style="color:var(--blue);">x = R cos(&omega;t)</span><br>
+            <span style="color:var(--green);">v = &minus;R&omega; sin(&omega;t)</span><br>
+            <span style="color:var(--terra);">a = &minus;R&omega;<sup>2</sup> cos(&omega;t)</span>
+          </div>
+        </div>
+        <div class="card">
+          <ul style="padding-left:18px; line-height:1.75; font-size:0.93rem;">
+            <li>三者都是正弦／餘弦曲線。</li>
+            <li><b>v 的相位比 x 領先 &pi;/2</b>：x 在端點時 v = 0。</li>
+            <li><b>a 與 x 反向（差 &pi;）</b>：<span class="math">a = &minus;&omega;<sup>2</sup>x</span>。</li>
+            <li>週期 <span class="math">T = 2&pi;/&omega;</span>，圖形每隔 2&pi; 重複。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <button class="btn" id="s6PlayBtn">&#9646;&#9646; 暫停</button>
+            <span class="math" style="font-weight:700;">&omega;t</span>
+            <input type="range" id="s6Phase" min="0" max="12.566" step="0.02" value="2.5">
+            <span class="control-val" id="s6PhaseVal" style="min-width:56px;">0.80&pi;</span>
+          </div>
+        </div>
+        <div class="note-text" style="padding:0 4px;">
+          <b>口訣：</b>x 圖的斜率是 v，v 圖的斜率是 a；把 x 圖上下翻轉就是 a 圖。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 7: Pendulum -->
+  <section class="slide" data-slide="6">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">06 · 單擺的例子</div>
+        <h2 class="slide-title">單擺：小角度時可視為簡諧運動</h2>
+      </div>
+      <div class="pill-nav" data-pills></div>
+    </div>
+    <div class="content-grid">
+      <div class="card" style="justify-content:space-between;">
+        <div style="display:flex; gap:16px; font-size:0.86rem; font-weight:700;">
+          <span style="color:var(--terra);">&#9679; 真實單擺（RK4 不近似）</span>
+          <span style="color:var(--blue);">&#9679; 簡諧近似（sin &theta; &approx; &theta;）</span>
+        </div>
+        <div style="height:220px; width:100%;"><canvas id="cS7Pend"></canvas></div>
+        <div style="height:130px; width:100%; border-top:1px solid var(--border); padding-top:4px;"><canvas id="cS7Graph"></canvas></div>
+      </div>
+      <div class="panel-stack">
+        <div class="card">
+          <div class="formula-highlight math" style="font-size:1.1rem;">
+            F<sub><span class="math-normal">切</span></sub> = &minus;mg sin&theta; &approx; &minus;mg<span class="frac"><span>x</span><span>L</span></span> = &minus;kx
+          </div>
+          <div class="note-text" style="margin-top:4px;">
+            &theta; 很小時 <span class="math">sin&theta; &approx; &theta; = x/L</span>，故 <span class="math">k = mg/L</span>。
+          </div>
+        </div>
+        <div class="card">
+          <div class="formula-highlight math" style="font-size:1.25rem;">
+            T<sub>0</sub> = 2&pi;<span class="sqrt"><span class="sqrt-sign">&radic;</span><span class="sqrt-content"><span class="frac"><span>m</span><span>k</span></span></span></span> = 2&pi;<span class="sqrt"><span class="sqrt-sign">&radic;</span><span class="sqrt-content"><span class="frac"><span>L</span><span>g</span></span></span></span>
+          </div>
+          <div class="note-text" style="margin-top:4px;">
+            與擺錘質量、最大擺角無關（<span class="math">&theta;<sub>0</sub> &le; 5&deg;</span> 時誤差 &lt; 0.05%）。
+          </div>
+        </div>
+        <div class="card">
+          <div class="control-row">
+            <span class="control-label math">&theta;<sub>0</sub></span>
+            <input type="range" id="s7Theta" min="5" max="60" step="1" value="25">
+            <span class="control-val" id="s7ThetaVal">25&deg;</span>
+          </div>
+          <div class="control-row">
+            <span class="control-label math">L</span>
+            <input type="range" id="s7L" min="0.5" max="2.0" step="0.05" value="1.00">
+            <span class="control-val" id="s7LVal">1.00 m</span>
+          </div>
+          <div class="stat-grid" style="grid-template-columns:1fr;">
+            <div>簡諧週期 <span class="math">T<sub>0</sub></span> = <b id="s7T0">2.007</b> s</div>
+            <div>真實週期 <span class="math">T</span> = <b id="s7Treal" style="color:var(--terra);">2.031</b> s</div>
+            <div>與 <span class="math">T<sub>0</sub></span> 相差：<b id="s7Err" style="color:var(--blue-dark);">1.20 %</b></div>
+          </div>
+        </div>
+        <div class="note-text" style="padding:0 4px;">
+          L &approx; 1 m 的單擺 T &approx; 2 s（秒擺）；拉大 &theta;<sub>0</sub>，可看到真實週期變長、灰藍漸漸跟不上暖陶。
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="progress-line" id="progressLine" style="width:14.28%;"></div>
+  <div class="brand">建允科學家教班</div>
+  <div class="nav-controls">
+    <span class="page-num" id="pageNum">1 / 7</span>
+    <button class="nav-btn" id="prevBtn" aria-label="上一頁">&lsaquo;</button>
+    <button class="nav-btn" id="nextBtn" aria-label="下一頁">&rsaquo;</button>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const C = {
+    bg: '#F7F4EF',
+    blue: '#6B828E',
+    blueDark: '#4A606B',
+    green: '#7D9587',
+    terra: '#C48B71',
+    purple: '#8E8296',
+    text: '#3B3E40',
+    muted: '#6C7073',
+    line: '#D9D3C7'
+  };
+
+  // --- Navigation ---
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const totalSlides = slides.length;
+  let currentSlide = 0;
+
+  const pillLabels = ['定義', '定性', '定量', '圖形', '單擺'];
+  document.querySelectorAll('[data-pills]').forEach(container => {
+    pillLabels.forEach((lbl, idx) => {
+      const b = document.createElement('button');
+      b.className = 'pill';
+      b.textContent = lbl;
+      b.addEventListener('click', () => goToSlide(idx + 2));
+      container.appendChild(b);
+    });
+  });
+
+  function updatePills() {
+    document.querySelectorAll('[data-pills]').forEach(container => {
+      Array.from(container.children).forEach((b, idx) => {
+        b.classList.toggle('active', currentSlide === idx + 2);
+      });
+    });
+  }
+
+  function goToSlide(idx) {
+    if (idx < 0 || idx >= totalSlides) return;
+    currentSlide = idx;
+    slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+    document.getElementById('pageNum').textContent = `${currentSlide + 1} / ${totalSlides}`;
+    document.getElementById('prevBtn').disabled = currentSlide === 0;
+    document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+    document.getElementById('progressLine').style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+    updatePills();
+    resizeAllCanvases();
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => goToSlide(currentSlide - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+    if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+  });
+
+  // Touch swipe for iPad
+  let touchStartX = 0;
+  let touchStartY = 0;
+  document.getElementById('deck').addEventListener('touchstart', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+    touchStartX = e.changedTouches[0].clientX;
+    touchStartY = e.changedTouches[0].clientY;
+  }, { passive: true });
+  document.getElementById('deck').addEventListener('touchend', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0) goToSlide(currentSlide + 1);
+      else goToSlide(currentSlide - 1);
+    }
+  }, { passive: true });
+
+  // --- Canvas Helper ---
+  const canvasMap = {};
+  function setupCanvas(id) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    const rect = el.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(100, rect.width);
+    const h = Math.max(80, rect.height);
+    el.width = w * dpr;
+    el.height = h * dpr;
+    const ctx = el.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvasMap[id] = { ctx, w, h };
+    return canvasMap[id];
+  }
+
+  function resizeAllCanvases() {
+    ['cCover','cEx1','cEx2','cEx3','cEx4','cS3Spring','cS3Graph','cS4','cS5','cS6','cS7Pend','cS7Graph'].forEach(setupCanvas);
+  }
+  window.addEventListener('resize', resizeAllCanvases);
+
+  function drawSpring(ctx, x1, y, x2, coils, amp) {
+    ctx.beginPath();
+    const len = x2 - x1;
+    const lead = 12;
+    ctx.moveTo(x1, y);
+    ctx.lineTo(x1 + lead, y);
+    const segLen = (len - lead * 2) / (coils * 2);
+    for (let i = 1; i < coils * 2; i++) {
+      const px = x1 + lead + i * segLen;
+      const py = y + (i % 2 === 1 ? -amp : amp);
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(x2 - lead, y);
+    ctx.lineTo(x2, y);
+    ctx.stroke();
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+    if (Math.abs(x2 - x1) < 4 && Math.abs(y2 - y1) < 4) return;
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const head = 9;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    if (label) {
+      ctx.font = 'italic bold 14px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, (x1 + x2) / 2, Math.min(y1, y2) - 8);
+    }
+    ctx.restore();
+  }
+
+  // --- States ---
+  let globalTime = 0;
+  let lastTs = performance.now();
+
+  // Slide 3 state
+  const s3k = document.getElementById('s3k');
+  const s3m = document.getElementById('s3m');
+  const s3A = document.getElementById('s3A');
+  let s3Phase = 0;
+  function updateS3Labels() {
+    const k = +s3k.value, m = +s3m.value, A = +s3A.value;
+    const w = Math.sqrt(k / m);
+    const T = (2 * Math.PI) / w;
+    document.getElementById('s3kVal').textContent = `${k} N/m`;
+    document.getElementById('s3mVal').textContent = `${m.toFixed(1)} kg`;
+    document.getElementById('s3AVal').textContent = `${A.toFixed(2)} m`;
+    document.getElementById('s3wVal').textContent = w.toFixed(2);
+    document.getElementById('s3TVal').textContent = T.toFixed(2);
+  }
+  [s3k, s3m, s3A].forEach(el => el.addEventListener('input', updateS3Labels));
+  updateS3Labels();
+
+  // Slide 4 state
+  let s4Playing = true;
+  let s4PhaseVal = 0;
+  const s4PhaseEl = document.getElementById('s4Phase');
+  const s4PlayBtn = document.getElementById('s4PlayBtn');
+  s4PlayBtn.addEventListener('click', () => {
+    s4Playing = !s4Playing;
+    s4PlayBtn.innerHTML = s4Playing ? '&#9646;&#9646; 暫停' : '&#9654; 播放';
+  });
+  s4PhaseEl.addEventListener('input', () => {
+    s4PhaseVal = +s4PhaseEl.value;
+  });
+
+  // Slide 5 state
+  let s5Playing = true;
+  let s5Time = 1.0;
+  const s5wEl = document.getElementById('s5w');
+  const s5tEl = document.getElementById('s5t');
+  const s5PlayBtn = document.getElementById('s5PlayBtn');
+  const s5Toggles = {
+    posVec: true, posProj: true,
+    velVec: true, velProj: false,
+    accVec: true, accProj: false
+  };
+  [['togPosVec','posVec'],['togPosProj','posProj'],['togVelVec','velVec'],['togVelProj','velProj'],['togAccVec','accVec'],['togAccProj','accProj']].forEach(([id, key]) => {
+    const btn = document.getElementById(id);
+    btn.addEventListener('click', () => {
+      s5Toggles[key] = !s5Toggles[key];
+      btn.classList.toggle('off', !s5Toggles[key]);
+    });
+  });
+  s5PlayBtn.addEventListener('click', () => {
+    s5Playing = !s5Playing;
+    s5PlayBtn.innerHTML = s5Playing ? '&#9646;&#9646; 暫停' : '&#9654; 播放';
+  });
+  s5wEl.addEventListener('input', () => {
+    document.getElementById('s5wVal').textContent = `${(+s5wEl.value).toFixed(1)} rad/s`;
+  });
+  s5tEl.addEventListener('input', () => {
+    s5Time = +s5tEl.value;
+    document.getElementById('s5tVal').textContent = `${s5Time.toFixed(2)} s`;
+  });
+
+  // Slide 6 state
+  let s6Playing = true;
+  let s6PhaseVal = 2.5;
+  const s6PhaseEl = document.getElementById('s6Phase');
+  const s6PlayBtn = document.getElementById('s6PlayBtn');
+  s6PlayBtn.addEventListener('click', () => {
+    s6Playing = !s6Playing;
+    s6PlayBtn.innerHTML = s6Playing ? '&#9646;&#9646; 暫停' : '&#9654; 播放';
+  });
+  s6PhaseEl.addEventListener('input', () => {
+    s6PhaseVal = +s6PhaseEl.value;
+  });
+
+  // Slide 7 state (RK4 pendulum)
+  const gAcc = 9.8;
+  const s7ThetaEl = document.getElementById('s7Theta');
+  const s7LEl = document.getElementById('s7L');
+  let pTheta = 25 * Math.PI / 180;
+  let pOmega = 0;
+  let pTime = 0;
+  let pHistory = [];
+
+  function resetPendulum() {
+    const deg = +s7ThetaEl.value;
+    const L = +s7LEl.value;
+    pTheta = deg * Math.PI / 180;
+    pOmega = 0;
+    pTime = 0;
+    pHistory = [];
+    document.getElementById('s7ThetaVal').textContent = `${deg}°`;
+    document.getElementById('s7LVal').textContent = `${L.toFixed(2)} m`;
+    const T0 = 2 * Math.PI * Math.sqrt(L / gAcc);
+    // Series expansion for exact period T
+    const s2 = Math.sin(pTheta / 2);
+    const Treal = T0 * (1 + 0.25 * Math.pow(s2, 2) + (9/64) * Math.pow(s2, 4) + (25/256) * Math.pow(s2, 6));
+    const err = ((Treal - T0) / T0) * 100;
+    document.getElementById('s7T0').textContent = T0.toFixed(3);
+    document.getElementById('s7Treal').textContent = Treal.toFixed(3);
+    document.getElementById('s7Err').textContent = `${err.toFixed(2)} %`;
+  }
+  s7ThetaEl.addEventListener('input', resetPendulum);
+  s7LEl.addEventListener('input', resetPendulum);
+  resetPendulum();
+
+  function stepRK4(dt, L) {
+    const f = (th, om) => -(gAcc / L) * Math.sin(th);
+    const k1t = pOmega, k1o = f(pTheta, pOmega);
+    const k2t = pOmega + 0.5 * dt * k1o, k2o = f(pTheta + 0.5 * dt * k1t, pOmega + 0.5 * dt * k1o);
+    const k3t = pOmega + 0.5 * dt * k2o, k3o = f(pTheta + 0.5 * dt * k2t, pOmega + 0.5 * dt * k2o);
+    const k4t = pOmega + dt * k3o, k4o = f(pTheta + dt * k3t, pOmega + dt * k3o);
+    pTheta += (dt / 6) * (k1t + 2 * k2t + 2 * k3t + k4t);
+    pOmega += (dt / 6) * (k1o + 2 * k2o + 2 * k3o + k4o);
+    pTime += dt;
+  }
+
+  // --- Render Functions ---
+  function renderCover() {
+    const o = canvasMap.cCover; if (!o) return;
+    const { ctx, w, h } = o;
+    ctx.clearRect(0, 0, w, h);
+    const cx = w * 0.25, cy = h * 0.52, r = Math.min(w * 0.19, h * 0.34);
+    const ang = globalTime * 1.6;
+    const px = cx + r * Math.cos(ang);
+    const py = cy - r * Math.sin(ang);
+
+    ctx.strokeStyle = 'rgba(247,244,239,0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(cx - r * 1.2, cy); ctx.lineTo(w * 0.96, cy); ctx.stroke();
+
+    // Wave
+    const waveStart = cx + r * 1.35;
+    const waveW = w * 0.95 - waveStart;
+    ctx.strokeStyle = '#9BC1CF';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= waveW; i += 2) {
+      const y = cy - r * Math.sin(ang - i * 0.025);
+      if (i === 0) ctx.moveTo(waveStart + i, y);
+      else ctx.lineTo(waveStart + i, y);
+    }
+    ctx.stroke();
+
+    // Connector line
+    ctx.strokeStyle = '#D9A78F';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(waveStart, py); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Radius line
+    ctx.strokeStyle = 'rgba(247,244,239,0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+
+    // Dots
+    ctx.fillStyle = C.terra;
+    ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(waveStart, py, 6, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function renderExamples() {
+    // 1. Pendulum
+    if (canvasMap.cEx1) {
+      const { ctx, w, h } = canvasMap.cEx1;
+      ctx.clearRect(0, 0, w, h);
+      const px = w / 2, py = 24, len = Math.min(w * 0.6, h - 55);
+      const ang = 0.42 * Math.sin(globalTime * 2.1);
+      const bx = px + len * Math.sin(ang), by = py + len * Math.cos(ang);
+      ctx.strokeStyle = '#A8A095'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(px - 45, py); ctx.lineTo(px + 45, py); ctx.stroke();
+      ctx.strokeStyle = C.text; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.fillStyle = C.blue;
+      ctx.beginPath(); ctx.arc(bx, by, 14, 0, Math.PI * 2); ctx.fill();
+    }
+    // 2. Spring
+    if (canvasMap.cEx2) {
+      const { ctx, w, h } = canvasMap.cEx2;
+      ctx.clearRect(0, 0, w, h);
+      const wy = h / 2;
+      const wallX = 24;
+      const disp = Math.min(28, w * 0.14) * Math.sin(globalTime * 2.5);
+      const blockX = w * 0.56 + disp;
+      ctx.fillStyle = '#C9C1B4'; ctx.fillRect(wallX - 8, wy - 36, 8, 72);
+      ctx.strokeStyle = C.blue; ctx.lineWidth = 2.2;
+      drawSpring(ctx, wallX, wy, blockX - 18, 7, 11);
+      ctx.fillStyle = C.terra;
+      ctx.fillRect(blockX - 18, wy - 18, 36, 36);
+    }
+    // 3. Guitar string
+    if (canvasMap.cEx3) {
+      const { ctx, w, h } = canvasMap.cEx3;
+      ctx.clearRect(0, 0, w, h);
+      const y = h / 2, amp = 24 * Math.sin(globalTime * 5.0);
+      ctx.fillStyle = '#A8A095';
+      ctx.fillRect(18, y - 16, 6, 32);
+      ctx.fillRect(w - 24, y - 16, 6, 32);
+      ctx.strokeStyle = C.terra; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(24, y);
+      ctx.quadraticCurveTo(w / 2, y + amp * 2, w - 24, y);
+      ctx.stroke();
+    }
+    // 4. Molecules
+    if (canvasMap.cEx4) {
+      const { ctx, w, h } = canvasMap.cEx4;
+      ctx.clearRect(0, 0, w, h);
+      const y = h / 2, d = 10 * Math.sin(globalTime * 3.8);
+      const lx = w / 2 - 28 - d, rx = w / 2 + 28 + d;
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(rx, y); ctx.stroke();
+      ctx.fillStyle = C.purple; ctx.beginPath(); ctx.arc(lx, y, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C.green; ctx.beginPath(); ctx.arc(rx, y, 16, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function renderSlide3(dt) {
+    const k = +s3k.value, m = +s3m.value, A = +s3A.value;
+    const w = Math.sqrt(k / m);
+    s3Phase += w * dt * 0.45;
+    const x = A * Math.cos(s3Phase);
+    const F = -k * x;
+    document.getElementById('s3xText').textContent = `${x.toFixed(2)} m`;
+    document.getElementById('s3fText').textContent = `${F.toFixed(1)} N`;
+
+    const os = canvasMap.cS3Spring;
+    if (os) {
+      const { ctx, w: cw, h: ch } = os;
+      ctx.clearRect(0, 0, cw, ch);
+      const cy = ch * 0.52;
+      const wallX = 36;
+      const eqX = cw * 0.58;
+      const scale = Math.min(cw * 0.28, 120);
+      const bx = eqX + x * scale;
+
+      // Guides
+      ctx.strokeStyle = '#CFC8BC'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+      [-A, 0, A].forEach(pos => {
+        const gx = eqX + pos * scale;
+        ctx.beginPath(); ctx.moveTo(gx, cy - 48); ctx.lineTo(gx, cy + 48); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      ctx.fillStyle = C.muted; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('端點', eqX - A * scale, cy + 62);
+      ctx.fillText('平衡點', eqX, cy + 62);
+      ctx.fillText('端點', eqX + A * scale, cy + 62);
+
+      // Floor & wall
+      ctx.strokeStyle = '#B8B0A4'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(wallX, cy + 24); ctx.lineTo(cw - 20, cy + 24); ctx.stroke();
+      ctx.fillStyle = '#D6CEC1'; ctx.fillRect(wallX - 10, cy - 46, 10, 70);
+
+      // Spring & block
+      ctx.strokeStyle = C.blue; ctx.lineWidth = 2.4;
+      drawSpring(ctx, wallX, cy, bx - 22, 12, 11);
+      ctx.fillStyle = C.terra;
+      ctx.fillRect(bx - 22, cy - 22, 44, 44);
+
+      // Displacement arrow x
+      drawArrow(ctx, eqX, cy + 36, bx, cy + 36, C.blueDark, 'x');
+      // Force arrow F
+      const fLen = Math.max(-90, Math.min(90, F * 0.9));
+      drawArrow(ctx, bx, cy - 32, bx + fLen, cy - 32, C.terra, 'F');
+    }
+
+    const og = canvasMap.cS3Graph;
+    if (og) {
+      const { ctx, w: cw, h: ch } = og;
+      ctx.clearRect(0, 0, cw, ch);
+      const ox = cw * 0.5, oy = ch * 0.5;
+      const sx = cw * 0.36;
+      const sy = ch * 0.38 / 100;
+      // Axes
+      ctx.strokeStyle = '#B8B0A4'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(24, oy); ctx.lineTo(cw - 24, oy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, 16); ctx.lineTo(ox, ch - 16); ctx.stroke();
+      ctx.fillStyle = C.muted; ctx.font = 'italic bold 13px Georgia';
+      ctx.fillText('x', cw - 18, oy + 4);
+      ctx.fillText('F', ox + 6, 18);
+
+      // Line F = -kx
+      ctx.strokeStyle = C.terra; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(ox - sx, oy - (-k * -1.0) * sy);
+      ctx.lineTo(ox + sx, oy - (-k * 1.0) * sy);
+      ctx.stroke();
+
+      // Current point
+      const px = ox + x * sx;
+      const py = oy - F * sy;
+      ctx.fillStyle = C.blueDark;
+      ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C.muted; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('F–x 圖：通過原點的直線，斜率 −k', ox, ch - 6);
+    }
+  }
+
+  function renderSlide4(dt) {
+    if (s4Playing) {
+      s4PhaseVal = (s4PhaseVal + dt * 1.2) % (Math.PI * 2);
+      s4PhaseEl.value = s4PhaseVal;
+    }
+    document.getElementById('s4PhaseVal').textContent = `${(s4PhaseVal / Math.PI).toFixed(2)}π`;
+    const xNorm = Math.cos(s4PhaseVal);
+    const vNorm = -Math.sin(s4PhaseVal);
+    const fNorm = -xNorm;
+
+    document.getElementById('s4BarV').style.width = `${Math.abs(vNorm) * 100}%`;
+    document.getElementById('s4BarF').style.width = `${Math.abs(fNorm) * 100}%`;
+
+    const side = xNorm >= 0.05 ? '右側' : (xNorm <= -0.05 ? '左側' : '平衡點');
+    const fDir = fNorm > 0.05 ? '受力向右' : (fNorm < -0.05 ? '受力向左' : '受力為 0');
+    const move = vNorm > 0.05 ? '向右運動' : (vNorm < -0.05 ? '向左運動' : '瞬間靜止準備折返');
+    const spd = Math.abs(xNorm) < 0.05 ? '速率最大' : (Math.abs(vNorm) < 0.05 ? '' : (xNorm * vNorm > 0 ? '速率越來越小' : '速率越來越大'));
+    document.getElementById('s4StateTitle').textContent = `${side}：${fDir}`;
+    document.getElementById('s4StateSub').textContent = spd ? `${move}，${spd}` : move;
+
+    const o = canvasMap.cS4; if (!o) return;
+    const { ctx, w, h } = o;
+    ctx.clearRect(0, 0, w, h);
+    const cy = h * 0.56, wallX = 36, eqX = w * 0.56, scale = Math.min(w * 0.28, 120);
+    const bx = eqX + xNorm * scale;
+
+    ctx.strokeStyle = '#CFC8BC'; ctx.setLineDash([4, 4]);
+    [-1, 0, 1].forEach(p => {
+      const gx = eqX + p * scale;
+      ctx.beginPath(); ctx.moveTo(gx, cy - 52); ctx.lineTo(gx, cy + 44); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.fillStyle = C.muted; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('端點', eqX - scale, cy + 58);
+    ctx.fillText('平衡點', eqX, cy + 58);
+    ctx.fillText('端點', eqX + scale, cy + 58);
+
+    ctx.strokeStyle = '#B8B0A4'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(wallX, cy + 24); ctx.lineTo(w - 20, cy + 24); ctx.stroke();
+    ctx.fillStyle = '#D6CEC1'; ctx.fillRect(wallX - 10, cy - 42, 10, 66);
+
+    ctx.strokeStyle = C.blue; ctx.lineWidth = 2.4;
+    drawSpring(ctx, wallX, cy, bx - 22, 11, 11);
+    ctx.fillStyle = C.terra; ctx.fillRect(bx - 22, cy - 22, 44, 44);
+
+    drawArrow(ctx, bx, cy - 30, bx + fNorm * 78, cy - 30, C.terra, 'F');
+    drawArrow(ctx, bx, cy - 50, bx + vNorm * 78, cy - 50, C.green, 'v');
+  }
+
+  function renderSlide5(dt) {
+    const omega = +s5wEl.value;
+    if (s5Playing) {
+      s5Time = (s5Time + dt) % 12.56;
+      s5tEl.value = s5Time;
+      document.getElementById('s5tVal').textContent = `${s5Time.toFixed(2)} s`;
+    }
+    const th = omega * s5Time;
+    const o = canvasMap.cS5; if (!o) return;
+    const { ctx, w, h } = o;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w * 0.56, cy = h * 0.34, r = Math.min(w * 0.2, h * 0.24);
+    const springY = h * 0.80;
+    const px = cx + r * Math.cos(th);
+    const py = cy - r * Math.sin(th);
+
+    // Circle
+    ctx.strokeStyle = '#C9C2B6'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    // Axes
+    ctx.strokeStyle = '#DFD8CC'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx - r * 1.25, cy); ctx.lineTo(cx + r * 1.25, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - r * 1.25); ctx.lineTo(cx, cy + r * 1.25); ctx.stroke();
+
+    // Vertical projection lines
+    ctx.strokeStyle = '#BFB8AB'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, springY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r, springY - 28); ctx.lineTo(cx - r, springY + 36); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, springY - 28); ctx.lineTo(cx, springY + 36); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + r, springY - 28); ctx.lineTo(cx + r, springY + 36); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Labels
+    ctx.fillStyle = C.muted; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('端點', cx - r, springY + 48);
+    ctx.fillText('平衡點', cx, springY + 48);
+    ctx.fillText('端點', cx + r, springY + 48);
+    ctx.textAlign = 'left';
+    ctx.fillText('等速圓周運動', 16, 24);
+    ctx.fillText('投影：彈簧上的簡諧運動', 16, springY - 46);
+
+    // Wall & spring
+    const wallX = 28;
+    ctx.fillStyle = '#D6CEC1'; ctx.fillRect(wallX - 8, springY - 24, 8, 48);
+    ctx.strokeStyle = '#B8B0A4'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(wallX, springY + 18); ctx.lineTo(cx + r + 32, springY + 18); ctx.stroke();
+    ctx.strokeStyle = C.blue; ctx.lineWidth = 2.2;
+    drawSpring(ctx, wallX, springY, px - 18, 12, 9);
+    ctx.fillStyle = C.terra; ctx.fillRect(px - 18, springY - 18, 36, 36);
+
+    // Vectors on circle
+    if (s5Toggles.posVec) drawArrow(ctx, cx, cy, px, py, C.purple, '');
+    if (s5Toggles.velVec) drawArrow(ctx, px, py, px - r * 0.55 * Math.sin(th), py - r * 0.55 * Math.cos(th), C.green, '');
+    if (s5Toggles.accVec) drawArrow(ctx, px, py, px - r * 0.45 * Math.cos(th), py + r * 0.45 * Math.sin(th), C.terra, '');
+
+    // Projections on spring
+    if (s5Toggles.posProj) drawArrow(ctx, cx, springY - 24, px, springY - 24, C.purple, 'x');
+    if (s5Toggles.velProj) drawArrow(ctx, px, springY - 38, px - r * 0.55 * Math.sin(th), springY - 38, C.green, 'v');
+    if (s5Toggles.accProj) drawArrow(ctx, px, springY - 52, px - r * 0.45 * Math.cos(th), springY - 52, C.terra, 'a');
+
+    // Orbit ball
+    ctx.fillStyle = C.purple;
+    ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function renderSlide6(dt) {
+    if (s6Playing) {
+      s6PhaseVal = (s6PhaseVal + dt * 1.15) % (Math.PI * 4);
+      s6PhaseEl.value = s6PhaseVal;
+    }
+    document.getElementById('s6PhaseVal').textContent = `${(s6PhaseVal / Math.PI).toFixed(2)}π`;
+    const o = canvasMap.cS6; if (!o) return;
+    const { ctx, w, h } = o;
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 44, padR = 20, gw = w - padL - padR;
+    const rowH = h / 3;
+    const curves = [
+      { label: 'x', color: C.blue, fn: t => Math.cos(t), top: 'R', bot: '−R' },
+      { label: 'v', color: C.green, fn: t => -Math.sin(t), top: 'Rω', bot: '−Rω' },
+      { label: 'a', color: C.terra, fn: t => -Math.cos(t), top: 'Rω²', bot: '−Rω²' }
+    ];
+
+    curves.forEach((c, idx) => {
+      const cy = rowH * idx + rowH * 0.5;
+      const amp = rowH * 0.34;
+      // Axis
+      ctx.strokeStyle = '#CFC8BC'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(w - padR, cy); ctx.stroke();
+      ctx.fillStyle = c.color; ctx.font = 'italic bold 16px Georgia'; ctx.textAlign = 'right';
+      ctx.fillText(c.label, padL - 22, cy + 5);
+      ctx.fillStyle = C.muted; ctx.font = '10px Georgia';
+      ctx.fillText(c.top, padL - 5, cy - amp + 4);
+      ctx.fillText('0', padL - 5, cy + 4);
+      ctx.fillText(c.bot, padL - 5, cy + amp + 4);
+
+      // Wave
+      ctx.strokeStyle = c.color; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= gw; i += 2) {
+        const t = (i / gw) * Math.PI * 4;
+        const y = cy - c.fn(t) * amp;
+        if (i === 0) ctx.moveTo(padL + i, y);
+        else ctx.lineTo(padL + i, y);
+      }
+      ctx.stroke();
+
+      // Current dot
+      const dx = padL + (s6PhaseVal / (Math.PI * 4)) * gw;
+      const dy = cy - c.fn(s6PhaseVal) * amp;
+      ctx.fillStyle = c.color;
+      ctx.beginPath(); ctx.arc(dx, dy, 6, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Vertical marker
+    const mx = padL + (s6PhaseVal / (Math.PI * 4)) * gw;
+    ctx.strokeStyle = C.text; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(mx, 8); ctx.lineTo(mx, h - 18); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // X ticks
+    ctx.fillStyle = C.muted; ctx.font = '12px Georgia'; ctx.textAlign = 'center';
+    ['0', 'π', '2π', '3π', '4π'].forEach((lbl, i) => {
+      ctx.fillText(lbl, padL + (i / 4) * gw, h - 4);
+    });
+  }
+
+  function renderSlide7(dt) {
+    const L = +s7LEl.value;
+    const theta0 = (+s7ThetaEl.value) * Math.PI / 180;
+    const simDt = dt * 0.6;
+    const sub = 6;
+    for (let i = 0; i < sub; i++) stepRK4(simDt / sub, L);
+
+    const w0 = Math.sqrt(gAcc / L);
+    const thSHM = theta0 * Math.cos(w0 * pTime);
+    pHistory.push({ t: pTime, real: pTheta, shm: thSHM });
+    if (pHistory.length > 260) pHistory.shift();
+
+    const op = canvasMap.cS7Pend;
+    if (op) {
+      const { ctx, w, h } = op;
+      ctx.clearRect(0, 0, w, h);
+      const px = w / 2, py = 18;
+      const lenPx = Math.min(h - 46, 150) * (0.65 + (L - 0.5) * 0.25);
+
+      ctx.strokeStyle = '#B8B0A4'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(px - 60, py); ctx.lineTo(px + 60, py); ctx.stroke();
+
+      // SHM pendulum
+      const sx = px + lenPx * Math.sin(thSHM), sy = py + lenPx * Math.cos(thSHM);
+      ctx.strokeStyle = C.blue; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(sx, sy); ctx.stroke();
+      ctx.fillStyle = C.blue; ctx.beginPath(); ctx.arc(sx, sy, 12, 0, Math.PI * 2); ctx.fill();
+
+      // Real pendulum
+      const rx = px + lenPx * Math.sin(pTheta), ry = py + lenPx * Math.cos(pTheta);
+      ctx.strokeStyle = C.terra; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(rx, ry); ctx.stroke();
+      ctx.fillStyle = C.terra; ctx.beginPath(); ctx.arc(rx, ry, 14, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const og = canvasMap.cS7Graph;
+    if (og) {
+      const { ctx, w, h } = og;
+      ctx.clearRect(0, 0, w, h);
+      const cy = h / 2, amp = (h * 0.38) / Math.max(0.1, theta0);
+      ctx.strokeStyle = '#D6CEC1'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(10, cy); ctx.lineTo(w - 10, cy); ctx.stroke();
+
+      if (pHistory.length > 1) {
+        const dx = (w - 20) / 260;
+        ctx.strokeStyle = C.blue; ctx.lineWidth = 2;
+        ctx.beginPath();
+        pHistory.forEach((pt, i) => {
+          const x = 10 + i * dx, y = cy - pt.shm * amp;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        ctx.strokeStyle = C.terra; ctx.lineWidth = 2;
+        ctx.beginPath();
+        pHistory.forEach((pt, i) => {
+          const x = 10 + i * dx, y = cy - pt.real * amp;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+      ctx.fillStyle = C.muted; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText('θ–t 比較圖', w - 12, 16);
+    }
+  }
+
+  function loop(ts) {
+    const dt = Math.min(0.04, (ts - lastTs) / 1000);
+    lastTs = ts;
+    globalTime += dt;
+
+    if (currentSlide === 0) renderCover();
+    else if (currentSlide === 1) renderExamples();
+    else if (currentSlide === 2) renderSlide3(dt);
+    else if (currentSlide === 3) renderSlide4(dt);
+    else if (currentSlide === 4) renderSlide5(dt);
+    else if (currentSlide === 5) renderSlide6(dt);
+    else if (currentSlide === 6) renderSlide7(dt);
+
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('load', () => {
+    resizeAllCanvases();
+    goToSlide(0);
+    requestAnimationFrame(loop);
+  });
+})();
+</script>
+</body>
+</html>
